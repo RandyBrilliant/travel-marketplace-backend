@@ -1,4 +1,4 @@
-from rest_framework import viewsets, permissions, status
+from rest_framework import generics, viewsets, permissions, status
 from rest_framework.decorators import action
 from backend.caching import cache_per_user
 from rest_framework.response import Response
@@ -1194,6 +1194,26 @@ class AdminTourPackageViewSet(viewsets.ReadOnlyModelViewSet):
                 return Response(response_serializer.data, status=status.HTTP_201_CREATED)
             except ValidationError as e:
                 raise ValidationError({"detail": str(e)})
+
+    @action(detail=True, methods=["patch"], url_path=r"dates/(?P<date_id>[^/.]+)")
+    def update_date(self, request, slug=None, date_id=None):
+        """Edit seats, price, and labels on one departure of any supplier's package."""
+        tour_package = generics.get_object_or_404(TourPackage, slug=slug)
+        tour_date = generics.get_object_or_404(
+            TourDate.objects.prefetch_related("seat_slots"),
+            pk=date_id,
+            package=tour_package,
+        )
+        serializer = TourDateSerializer(
+            tour_date,
+            data=request.data,
+            partial=True,
+            context={**self.get_serializer_context(), "package": tour_package},
+        )
+        serializer.is_valid(raise_exception=True)
+        tour_date = serializer.save()
+        tour_date = TourDate.objects.prefetch_related("seat_slots").get(pk=tour_date.pk)
+        return Response(TourDateSerializer(tour_date, context=self.get_serializer_context()).data)
 
 
 class AdminResellerTourCommissionViewSet(viewsets.ModelViewSet):

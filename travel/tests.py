@@ -2,7 +2,11 @@ from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from account.models import CustomUser, SupplierApprovalStatus, SupplierProfile, UserRole
-from travel.models import TourPackage
+from datetime import timedelta
+
+from django.utils import timezone
+
+from travel.models import SeatSlot, TourDate, TourPackage
 
 from travel.commission import (
     deduction_per_seat,
@@ -145,3 +149,55 @@ class AdminEditsSupplierTourTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.tour.refresh_from_db()
         self.assertEqual(self.tour.name, "Tokyo Winter")
+
+    def test_admin_can_change_seats_on_another_suppliers_date(self):
+        departure = TourDate.objects.create(
+            package=self.tour,
+            departure_date=timezone.localdate() + timedelta(days=40),
+            price=1000000,
+            total_seats=10,
+            airline="Garuda",
+            departure_city="Medan",
+        )
+        self.assertEqual(departure.seat_slots.count(), 10)
+        self.client.force_authenticate(self.staff)
+        response = self.client.patch(
+            f"/api/v1/admin/tours/tokyo-winter/dates/{departure.id}/",
+            {"total_seats": 0},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        departure.refresh_from_db()
+        self.assertEqual(departure.total_seats, 0)
+        self.assertEqual(departure.seat_slots.count(), 0)
+        self.assertEqual(response.data["total_seats"], 0)
+
+        restored = self.client.patch(
+            f"/api/v1/admin/tours/tokyo-winter/dates/{departure.id}/",
+            {"total_seats": 4},
+            format="json",
+        )
+        self.assertEqual(restored.status_code, 200, restored.data)
+        self.assertEqual(
+            SeatSlot.objects.filter(tour_date=departure).count(),
+            4,
+        )
+
+    def test_supplier_cannot_edit_seats_via_admin(self):
+        departure = TourDate.objects.create(
+            package=self.tour,
+            departure_date=timezone.localdate() + timedelta(days=50),
+            price=1000000,
+            total_seats=8,
+            airline="Lion",
+            departure_city="Jakarta",
+        )
+        self.client.force_authenticate(self.supplier_user)
+        response = self.client.patch(
+            f"/api/v1/admin/tours/tokyo-winter/dates/{departure.id}/",
+            {"total_seats": 1},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        departure.refresh_from_db()
+        self.assertEqual(departure.total_seats, 8)
