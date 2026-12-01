@@ -1,4 +1,8 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from rest_framework.test import APIClient
+
+from account.models import CustomUser, SupplierApprovalStatus, SupplierProfile, UserRole
+from travel.models import TourPackage
 
 from travel.commission import (
     deduction_per_seat,
@@ -80,3 +84,64 @@ class CanonicalCountryTests(SimpleTestCase):
         self.assertIn("japan", names)
         self.assertIn("jepang", names)
         self.assertIn("hokkaido", names)
+
+
+class AdminEditsSupplierTourTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.staff = CustomUser.objects.create_user(
+            email="admin@example.com",
+            password="pass12345",
+            role=UserRole.STAFF,
+            is_staff=True,
+            is_active=True,
+        )
+        self.supplier_user = CustomUser.objects.create_user(
+            email="supplier@example.com",
+            password="pass12345",
+            role=UserRole.SUPPLIER,
+            is_active=True,
+        )
+        self.supplier = SupplierProfile.objects.create(
+            user=self.supplier_user,
+            company_name="Sakura Travel",
+            contact_person="Yuki",
+            contact_phone="0811",
+            approval_status=SupplierApprovalStatus.APPROVED,
+        )
+        self.tour = TourPackage.objects.create(
+            supplier=self.supplier,
+            name="Tokyo Winter",
+            slug="tokyo-winter",
+            itinerary="Day 1 arrival",
+            country="Japan",
+            days=6,
+            nights=5,
+            base_price=1000000,
+        )
+
+    def test_admin_can_edit_another_suppliers_package(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.patch(
+            "/api/v1/admin/tours/tokyo-winter/",
+            {"name": "Tokyo Winter Updated", "base_price": 1500000, "is_active": False},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.tour.refresh_from_db()
+        self.assertEqual(self.tour.name, "Tokyo Winter Updated")
+        self.assertEqual(self.tour.base_price, 1500000)
+        self.assertFalse(self.tour.is_active)
+        self.assertEqual(self.tour.supplier_id, self.supplier.id)
+        self.assertEqual(response.data["supplier"], self.supplier.id)
+
+    def test_supplier_cannot_use_admin_tour_edit(self):
+        self.client.force_authenticate(self.supplier_user)
+        response = self.client.patch(
+            "/api/v1/admin/tours/tokyo-winter/",
+            {"name": "Hijacked"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.tour.refresh_from_db()
+        self.assertEqual(self.tour.name, "Tokyo Winter")

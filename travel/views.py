@@ -20,7 +20,6 @@ from .serializers import (
     PublicTourPackageListSerializer,
     TourPackageCreateUpdateSerializer,
     AdminTourPackageSerializer,
-    AdminTourPackageToggleSerializer,
     TourDateSerializer,
     TourImageSerializer,
     TourImageCreateUpdateSerializer,
@@ -1029,8 +1028,10 @@ class AdminResellerGroupViewSet(viewsets.ModelViewSet):
 
 class AdminTourPackageViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    ViewSet for admin to view all tour packages and toggle is_active status.
-    Admin can only view tours and activate/deactivate them.
+    ViewSet for admin to view and edit every supplier's tour packages.
+
+    PATCH updates package fields (price, itinerary, dates metadata, and so on).
+    The owning supplier is not changed. Suppliers still only edit their own packages.
     """
     
     permission_classes = [IsAdminUser]
@@ -1099,28 +1100,24 @@ class AdminTourPackageViewSet(viewsets.ReadOnlyModelViewSet):
         """Use different serializers for list vs detail."""
         if self.action == "list":
             return TourPackageListSerializer
-        elif self.action == "partial_update":
-            return AdminTourPackageToggleSerializer
+        if self.action == "partial_update":
+            return TourPackageCreateUpdateSerializer
         return AdminTourPackageSerializer
-    
+
     def partial_update(self, request, *args, **kwargs):
-        """Only allow updating is_active field."""
-        # Get the instance
+        """Edit any supplier's package. Supplier ownership stays on the original account."""
         instance = self.get_object()
-        
-        # Filter request data to only allow is_active
-        allowed_fields = {'is_active'}
-        filtered_data = {k: v for k, v in request.data.items() if k in allowed_fields}
-        
-        if not filtered_data:
-            raise ValidationError({"detail": "Only 'is_active' field can be updated."})
-        
-        # Use the toggle serializer
-        serializer = self.get_serializer(instance, data=filtered_data, partial=True)
+        serializer = TourPackageCreateUpdateSerializer(
+            instance,
+            data=request.data,
+            partial=True,
+            context=self.get_serializer_context(),
+        )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        
-        return Response(serializer.data)
+        tour = serializer.save()
+        return Response(
+            AdminTourPackageSerializer(tour, context=self.get_serializer_context()).data
+        )
     
     @action(detail=True, methods=["get", "post"], url_path="dates")
     def manage_dates(self, request, slug=None):
