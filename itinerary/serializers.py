@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.conf import settings
+from django.db import transaction as db_transaction
 from account.models import SupplierProfile
 from .models import (
     ItineraryBoard,
@@ -591,8 +592,13 @@ class ItineraryTransactionCreateSerializer(serializers.ModelSerializer):
 
         return data
 
+    @db_transaction.atomic
     def create(self, validated_data):
-        """Create transaction with promo support."""
+        """
+        Create transaction with promo support. The purchase and its promo usage
+        are saved together: a retry returns the saved purchase, so usage missed
+        the first time would never be recorded.
+        """
         from travel.models import PromoCode
         from django.db.models import F
 

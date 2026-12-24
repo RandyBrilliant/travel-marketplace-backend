@@ -1461,6 +1461,7 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         # total_amount and platform_fee are deliberately not accepted from the
         # client: the total is computed in validate() from server-side prices.
         fields = [
+            "id",  # read-only; checkout opens the new booking with it
             "tour_date",
             "package_id",
             "departure_date",

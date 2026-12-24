@@ -11,6 +11,7 @@ from django.db import models
 
 from rest_framework.permissions import IsAdminUser, IsAuthenticated, AllowAny
 from rest_framework.exceptions import PermissionDenied
+from backend.idempotency import IdempotentCreateMixin, get_idempotency_key
 from backend.mixins import CreateReadOnlyMixin
 from .models import (
     ItineraryBoard,
@@ -702,7 +703,7 @@ class CustomerItineraryBoardDetailView(APIView):
         return Response(serializer.data)
 
 
-class CustomerItineraryTransactionViewSet(CreateReadOnlyMixin, viewsets.ModelViewSet):
+class CustomerItineraryTransactionViewSet(IdempotentCreateMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
     """
     ViewSet for customers to purchase and manage itinerary access.
     Only authenticated customers can create transactions.
@@ -743,7 +744,10 @@ class CustomerItineraryTransactionViewSet(CreateReadOnlyMixin, viewsets.ModelVie
         """Create transaction for current customer or reseller."""
         # No need to check for customer profile
         # Both customers and resellers can purchase itinerary access
-        serializer.save(customer=self.request.user)
+        serializer.save(
+            customer=self.request.user,
+            idempotency_key=get_idempotency_key(self.request),
+        )
     
     @action(detail=True, methods=["patch"], url_path="payment")
     def update_payment(self, request, pk=None):
@@ -771,7 +775,7 @@ class CustomerItineraryTransactionViewSet(CreateReadOnlyMixin, viewsets.ModelVie
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class ResellerItineraryTransactionViewSet(CreateReadOnlyMixin, viewsets.ModelViewSet):
+class ResellerItineraryTransactionViewSet(IdempotentCreateMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
     """
     ViewSet for resellers to purchase and manage itinerary access.
     Resellers can create transactions on behalf of their customers and upload
@@ -812,7 +816,10 @@ class ResellerItineraryTransactionViewSet(CreateReadOnlyMixin, viewsets.ModelVie
     
     def perform_create(self, serializer):
         """Create transaction for reseller's customer."""
-        serializer.save(customer=self.request.user)
+        serializer.save(
+            customer=self.request.user,
+            idempotency_key=get_idempotency_key(self.request),
+        )
     
     @action(detail=True, methods=["patch"], url_path="payment")
     def update_payment(self, request, pk=None):

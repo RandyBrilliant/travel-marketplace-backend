@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from backend.idempotency import IdempotencyKeyField
 from backend.uploads import RandomFilename
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
@@ -1137,6 +1138,10 @@ class Booking(models.Model):
         help_text=_("Unique professional booking reference number (e.g., BK-2024-000123)."),
     )
 
+    idempotency_key = IdempotencyKeyField(
+        help_text=_("Client key for one booking attempt, so a retry does not create a second one."),
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1152,6 +1157,14 @@ class Booking(models.Model):
             models.Index(fields=["created_at"]),
         ]
         constraints = [
+            models.UniqueConstraint(
+                fields=["reseller", "idempotency_key"],
+                name="booking_reseller_idempotency_key",
+            ),
+            models.UniqueConstraint(
+                fields=["customer", "idempotency_key"],
+                name="booking_customer_idempotency_key",
+            ),
             models.CheckConstraint(
                 check=(
                     models.Q(reseller__isnull=False, customer__isnull=True) |
@@ -1331,6 +1344,10 @@ class Payment(models.Model):
     )
     reviewed_at = models.DateTimeField(null=True, blank=True)
 
+    idempotency_key = IdempotencyKeyField(
+        help_text=_("Client key for one payment upload attempt, so a retry does not create a second one."),
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1345,6 +1362,10 @@ class Payment(models.Model):
             models.Index(fields=["transfer_date"]),  # For date range queries
         ]
         constraints = [
+            models.UniqueConstraint(
+                fields=["booking", "idempotency_key"],
+                name="payment_booking_idempotency_key",
+            ),
             models.CheckConstraint(
                 check=models.Q(amount__gte=0),
                 name='payment_amount_non_negative'
@@ -1563,6 +1584,10 @@ class WithdrawalRequest(models.Model):
         help_text=_("When the withdrawal payment was completed."),
     )
     
+    idempotency_key = IdempotencyKeyField(
+        help_text=_("Client key for one withdrawal attempt, so a retry does not create a second one."),
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -1574,6 +1599,12 @@ class WithdrawalRequest(models.Model):
             models.Index(fields=["reseller", "status"]),
             models.Index(fields=["status", "created_at"]),
             models.Index(fields=["created_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reseller", "idempotency_key"],
+                name="withdrawal_reseller_idempotency_key",
+            ),
         ]
     
     def __str__(self) -> str:

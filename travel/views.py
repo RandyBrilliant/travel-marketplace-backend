@@ -11,6 +11,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 
 from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
+from backend.idempotency import IdempotentCreateMixin, create_once, get_idempotency_key
 from backend.mixins import CreateReadOnlyMixin
 from account.models import UserRole, SupplierProfile, ResellerProfile, CustomerProfile
 from .models import TourPackage, TourDate, TourImage, ResellerTourCommission, ResellerGroup, Booking, BookingStatus, SeatSlotStatus, PaymentStatus, SeatSlot, WithdrawalRequest, WithdrawalRequestStatus, ResellerCommission, Currency, PromoCode
@@ -1692,7 +1693,7 @@ class SupplierBookingViewSet(BookingListQueryMixin, viewsets.ModelViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class ResellerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
+class ResellerBookingViewSet(IdempotentCreateMixin, BookingListQueryMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
     """
     ViewSet for resellers to view and create their own bookings.
     Resellers can create bookings and view their own bookings.
@@ -1773,7 +1774,10 @@ class ResellerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewset
         """Set the reseller when creating a booking."""
         try:
             reseller_profile = ResellerProfile.objects.get(user=self.request.user)
-            serializer.save(reseller=reseller_profile)
+            serializer.save(
+                reseller=reseller_profile,
+                idempotency_key=get_idempotency_key(self.request),
+            )
         except ResellerProfile.DoesNotExist:
             raise ValidationError(
                 {"detail": "Profil reseller tidak ditemukan. Silakan lengkapi pengaturan profil Anda."}
@@ -1838,7 +1842,15 @@ class ResellerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewset
         serializer = ResellerPaymentUpdateSerializer(data=serializer_data)
         
         if serializer.is_valid():
-            payment = serializer.save(booking=booking, status=PaymentStatus.PENDING)
+            create_once(
+                request,
+                booking.payments.all(),
+                lambda: serializer.save(
+                    booking=booking,
+                    status=PaymentStatus.PENDING,
+                    idempotency_key=get_idempotency_key(request),
+                ),
+            )
             # Return updated booking
             booking_serializer = self.get_serializer(booking)
             return Response(booking_serializer.data)
@@ -1898,7 +1910,7 @@ class ResellerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewset
         return Response(serializer.data)
 
 
-class CustomerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
+class CustomerBookingViewSet(IdempotentCreateMixin, BookingListQueryMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
     """
     ViewSet for customers to view and create their own bookings.
     Customers can create direct bookings without commission/referral logic.
@@ -1979,7 +1991,10 @@ class CustomerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewset
         """Set the customer when creating a booking."""
         try:
             customer_profile = CustomerProfile.objects.get(user=self.request.user)
-            serializer.save(customer=customer_profile)
+            serializer.save(
+                customer=customer_profile,
+                idempotency_key=get_idempotency_key(self.request),
+            )
         except CustomerProfile.DoesNotExist:
             raise ValidationError(
                 {"detail": "Customer profile not found. Please complete your profile first."}
@@ -2044,7 +2059,15 @@ class CustomerBookingViewSet(BookingListQueryMixin, CreateReadOnlyMixin, viewset
         serializer = ResellerPaymentUpdateSerializer(data=serializer_data)
         
         if serializer.is_valid():
-            payment = serializer.save(booking=booking, status=PaymentStatus.PENDING)
+            create_once(
+                request,
+                booking.payments.all(),
+                lambda: serializer.save(
+                    booking=booking,
+                    status=PaymentStatus.PENDING,
+                    idempotency_key=get_idempotency_key(request),
+                ),
+            )
             # Return updated booking
             booking_serializer = self.get_serializer(booking)
             return Response(booking_serializer.data)

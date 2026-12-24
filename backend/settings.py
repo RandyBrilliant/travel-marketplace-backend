@@ -204,6 +204,7 @@ CORS_ALLOW_HEADERS = [
     'authorization',
     'content-type',
     'dnt',
+    'idempotency-key',  # Safe retries, see backend/idempotency.py
     'origin',
     'user-agent',
     'x-csrftoken',

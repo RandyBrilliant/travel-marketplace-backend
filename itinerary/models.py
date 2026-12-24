@@ -1,6 +1,7 @@
 import secrets
 from django.conf import settings
 from django.db import models
+from backend.idempotency import IdempotencyKeyField
 from backend.uploads import RandomFilename
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
@@ -423,6 +424,10 @@ class ItineraryTransaction(models.Model):
         help_text=_("Arrival/return date of the trip. Access expires 2 days after this date."),
     )
     
+    idempotency_key = IdempotencyKeyField(
+        help_text=_("Client key for one purchase attempt, so a retry does not create a second one."),
+    )
+
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -520,6 +525,12 @@ class ItineraryTransaction(models.Model):
             models.Index(fields=["status", "created_at"]),
             models.Index(fields=["created_at"]),
             models.Index(fields=["payment_status"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["customer", "idempotency_key"],
+                name="itinerary_tx_customer_idempotency_key",
+            ),
         ]
 
     def __str__(self) -> str:

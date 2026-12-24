@@ -9,6 +9,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 
 from account.models import ResellerProfile, UserRole
+from backend.idempotency import IdempotentCreateMixin, get_idempotency_key
 from backend.mixins import CreateReadOnlyMixin
 from .models import WithdrawalRequest, WithdrawalRequestStatus
 from .serializers import (
@@ -32,7 +33,7 @@ class IsReseller(permissions.BasePermission):
         )
 
 
-class ResellerWithdrawalViewSet(CreateReadOnlyMixin, viewsets.ModelViewSet):
+class ResellerWithdrawalViewSet(IdempotentCreateMixin, CreateReadOnlyMixin, viewsets.ModelViewSet):
     """
     ViewSet for resellers to create and view their withdrawal requests.
     Resellers can only see and create their own withdrawal requests; they
@@ -95,7 +96,10 @@ class ResellerWithdrawalViewSet(CreateReadOnlyMixin, viewsets.ModelViewSet):
                         f"({available_balance:,} IDR)."
                     ]
                 })
-            serializer.save(reseller=reseller_profile)
+            serializer.save(
+                reseller=reseller_profile,
+                idempotency_key=get_idempotency_key(self.request),
+            )
     
     @action(detail=False, methods=["get"], url_path="balance")
     def get_balance(self, request):
