@@ -5,6 +5,7 @@ and everything works the same on the server disk and on DigitalOcean Spaces.
 The Spaces tests need `pip install "moto[s3]"` (a local fake of the S3 API) and
 are skipped without it.
 """
+import mimetypes
 import shutil
 import tempfile
 from io import BytesIO, StringIO
@@ -31,6 +32,7 @@ from backend.media_views import moved_media
 from backend.spaces import spaces_storages
 from backend.storage import PRIVATE_PREFIXES, PrivateMediaStorage
 from backend.tests.test_after_commit import AfterCommitTestCase
+from backend.uploads import DOCUMENT_EXTENSIONS, IMAGE_FORMAT_EXTENSIONS
 from travel.models import Booking, Payment, SeatSlot, TourImage
 from travel.services import cancel_booking
 
@@ -91,6 +93,11 @@ class ConfigurationTests(SimpleTestCase):
         for config in ("data.goholiday.id.conf", "data.goholiday.id.http-only.conf"):
             text = (Path(settings.BASE_DIR) / "nginx" / config).read_text()
             self.assertIn(f"location ~ ^/media/({folders})/ {{\n        return 404;", text)
+
+    def test_every_allowed_upload_type_is_known(self):
+        """Unknown types are stored as application/octet-stream (a download)."""
+        for extension in {*IMAGE_FORMAT_EXTENSIONS.values(), *DOCUMENT_EXTENSIONS}:
+            self.assertIsNotNone(mimetypes.guess_type(f"a{extension}")[0], extension)
 
     def test_missing_spaces_settings_are_named(self):
         with self.assertRaisesMessage(ImproperlyConfigured, "SPACES_SECRET_KEY"):

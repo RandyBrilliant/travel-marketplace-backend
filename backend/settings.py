@@ -1,3 +1,4 @@
+import mimetypes
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -182,6 +183,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Media files (User uploaded files)
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Python 3.12 does not know these types, so the files would be stored and served
+# as a generic download instead of an image or document.
+_OFFICE = "application/vnd.openxmlformats-officedocument"
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type(f"{_OFFICE}.wordprocessingml.document", ".docx")
+mimetypes.add_type(f"{_OFFICE}.spreadsheetml.sheet", ".xlsx")
+mimetypes.add_type(f"{_OFFICE}.presentationml.presentation", ".pptx")
 
 # "local" keeps uploads in MEDIA_ROOT; "spaces" uses DigitalOcean Spaces.
 # See backend/storage.py and deploy/SPACES_MIGRATION.md.
