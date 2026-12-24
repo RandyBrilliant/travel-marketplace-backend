@@ -3,6 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -181,6 +182,32 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Media files (User uploaded files)
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# "local" keeps uploads in MEDIA_ROOT; "spaces" uses DigitalOcean Spaces.
+# See backend/storage.py and deploy/SPACES_MIGRATION.md.
+MEDIA_STORAGE = os.environ.get("MEDIA_STORAGE", "local").strip().lower()
+SPACES = {
+    "bucket": os.environ.get("SPACES_BUCKET", "").strip(),
+    "region": os.environ.get("SPACES_REGION", "").strip(),
+    "access_key": os.environ.get("SPACES_ACCESS_KEY", "").strip(),
+    "secret_key": os.environ.get("SPACES_SECRET_KEY", "").strip(),
+    # Optional CDN host for public files, e.g. my-space.sgp1.cdn.digitaloceanspaces.com
+    "public_domain": os.environ.get("SPACES_PUBLIC_DOMAIN", "").strip(),
+}
+# How long a link to a passport or payment proof works.
+PRIVATE_MEDIA_URL_SECONDS = int(os.environ.get("PRIVATE_MEDIA_URL_SECONDS", "3600"))
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "private": {"BACKEND": "backend.storage.SignedFileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if MEDIA_STORAGE == "spaces":
+    from backend.spaces import spaces_storages
+
+    STORAGES.update(spaces_storages(**SPACES, link_seconds=PRIVATE_MEDIA_URL_SECONDS))
+elif MEDIA_STORAGE != "local":
+    raise ImproperlyConfigured('MEDIA_STORAGE must be "local" or "spaces".')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

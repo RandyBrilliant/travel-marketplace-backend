@@ -32,21 +32,12 @@ def optimize_image_to_webp(image_field, max_width=1920, max_height=1920, quality
         return False
     
     try:
-        # Get the file path
-        if hasattr(image_field, 'path'):
-            file_path = image_field.path
-        else:
-            # For newly uploaded files, they might not have a path yet
-            file_path = None
-        
-        # Open the image
-        if file_path and os.path.exists(file_path):
-            img = Image.open(file_path)
-        else:
-            # For in-memory files
-            image_field.seek(0)
-            img = Image.open(image_field)
-            image_field.seek(0)
+        # Read through the storage: the file may be on Spaces, not on disk.
+        storage = image_field.storage
+        original_path = image_field.name
+        with storage.open(original_path, "rb") as original:
+            img = Image.open(original)
+            img.load()
 
         # Phone photos store rotation in EXIF; apply it before re-encoding,
         # which drops EXIF (otherwise the image ends up sideways).
@@ -97,11 +88,10 @@ def optimize_image_to_webp(image_field, max_width=1920, max_height=1920, quality
             save=False
         )
 
-        if file_path and os.path.exists(file_path) and not file_path.lower().endswith('.webp'):
-            try:
-                os.remove(file_path)
-            except (OSError, ValueError):
-                pass  # File might be locked or already deleted
+        try:
+            storage.delete(original_path)
+        except Exception:
+            logger.warning("Could not delete the original of %s", image_field.name, exc_info=True)
         
         return True
         

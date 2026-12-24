@@ -10,7 +10,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 import backend.admin_config  # noqa
 
 from backend.health import health_check
-from backend.media_views import MediaUploadView
+from backend.media_views import MediaUploadView, moved_media, private_media
 from account.token_views import CustomTokenObtainPairView
 from account.views import (
     SupplierProfileViewSet,
@@ -171,6 +171,7 @@ api_v1_patterns = [
     path("token/", CustomTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("token/refresh/", CustomTokenRefreshView.as_view(), name="token_refresh"),
     path("media/upload/", MediaUploadView.as_view(), name="media_upload"),
+    path("media/private/<str:token>/", private_media, name="private_media"),
     path("token/logout/", LogoutView.as_view(), name="token_logout"),
     path("token/me/", CurrentUserView.as_view(), name="token_me"),
     # Public registration endpoints
@@ -237,3 +238,5 @@ urlpatterns = [
 # Serve media files in development
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns.append(path("media/<path:path>", moved_media, name="moved_media"))

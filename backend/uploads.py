@@ -1,9 +1,9 @@
 """
 Upload validation and naming helpers.
 
-Uploaded files are served publicly from /media/ on the API domain, so anything
-that a browser could execute (HTML, SVG, XML, JS) must never be stored there,
-and files with personal data must not have guessable names.
+Most uploaded files are public (see backend/storage.py), so anything that a
+browser could execute (HTML, SVG, XML, JS) must never be stored, and files with
+personal data must not have guessable names.
 """
 import os
 import uuid

@@ -67,7 +67,7 @@ services:
       resources:
         limits:
           cpus: '0.4'
-          memory: 200M
+          memory: 256M  # includes the Spaces (S3) library
         reservations:
           cpus: '0.2'
           memory: 100M

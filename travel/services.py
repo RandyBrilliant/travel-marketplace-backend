@@ -38,5 +38,6 @@ def cancel_booking(booking):
             for passport in passport_files:
                 passport.delete(save=False)
 
-        transaction.on_commit(_delete_passport_files)
+        # robust: the cancellation is saved, so a storage error is only logged.
+        transaction.on_commit(_delete_passport_files, robust=True)
     return True

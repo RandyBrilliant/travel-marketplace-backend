@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from backend.idempotency import IdempotencyKeyField
+from backend.storage import PrivateMediaStorage
 from backend.uploads import RandomFilename
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
@@ -963,6 +964,7 @@ class SeatSlot(models.Model):
     
     # Passport information
     passport = models.ImageField(
+        storage=PrivateMediaStorage(),
         upload_to=RandomFilename("passports"),
         blank=True,
         null=True,
@@ -1324,6 +1326,7 @@ class Payment(models.Model):
     )
 
     proof_image = models.ImageField(
+        storage=PrivateMediaStorage(),
         upload_to=RandomFilename("payments/proof"),
         blank=True,
         null=True,

@@ -2,6 +2,7 @@ import secrets
 from django.conf import settings
 from django.db import models
 from backend.idempotency import IdempotencyKeyField
+from backend.storage import PrivateMediaStorage
 from backend.uploads import RandomFilename
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
@@ -481,6 +482,7 @@ class ItineraryTransaction(models.Model):
         help_text=_("Date when the transfer was made. Cannot be in the future."),
     )
     payment_proof_image = models.ImageField(
+        storage=PrivateMediaStorage(),
         upload_to=RandomFilename("itinerary_payments/proof"),
         blank=True,
         null=True,
