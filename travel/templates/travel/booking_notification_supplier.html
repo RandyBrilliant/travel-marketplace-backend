@@ -1,135 +1,51 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pemesanan Baru</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .header {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-            color: white;
-            padding: 30px 20px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .content {
-            background: #f8f9fa;
-            padding: 30px 20px;
-            border-radius: 0 0 10px 10px;
-        }
-        .booking-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .detail-label {
-            font-weight: bold;
-            color: #666;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .success-box {
-            background: #d1fae5;
-            border-left: 4px solid #16a34a;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-        }
-        .button {
-            display: inline-block;
-            background: #16a34a;
-            color: white;
-            padding: 12px 30px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>🎉 Pemesanan Baru untuk Paket Anda!</h1>
-        <p>{{ tour_package_name }}</p>
-    </div>
-    
-    <div class="content">
-        <p>Halo <strong>{{ supplier_name }}</strong>,</p>
-        
-        <p>Selamat! Ada pemesanan baru untuk paket tur Anda. Berikut adalah detailnya:</p>
-        
-        <div class="booking-card">
-            <h2 style="margin-top: 0; color: #16a34a;">Detail Pemesanan</h2>
-            
-            <div class="detail-row">
-                <span class="detail-label">Nomor Pemesanan:</span>
-                <span class="detail-value"><strong>{{ booking_number }}</strong></span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Nama Paket:</span>
-                <span class="detail-value">{{ tour_package_name }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Dipesan oleh:</span>
-                <span class="detail-value">{{ booked_by_name }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Email:</span>
-                <span class="detail-value">{{ booked_by_email }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Keberangkatan:</span>
-                <span class="detail-value">{{ departure_date }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Jumlah Kursi:</span>
-                <span class="detail-value">{{ seats_booked }} kursi</span>
-            </div>
-            
-            <div class="detail-row" style="font-size: 18px; font-weight: bold;">
-                <span class="detail-label">Total Pemesanan:</span>
-                <span class="detail-value">{{ total_amount_formatted }}</span>
-            </div>
-            
-            <div class="detail-row" style="font-size: 16px; color: #16a34a; font-weight: bold;">
-                <span class="detail-label">Pendapatan Anda:</span>
-                <span class="detail-value">{{ supplier_earnings_formatted }}</span>
-            </div>
-        </div>
-        
-        <div class="success-box">
-            <strong>💰 Informasi Pendapatan:</strong>
-            <p style="margin: 10px 0;">Platform fee: {{ platform_fee_formatted }}</p>
-            <p style="margin: 10px 0;">Pendapatan Anda setelah platform fee: <strong>{{ supplier_earnings_formatted }}</strong></p>
-        </div>
-        
-        <div style="text-align: center;">
-            <a href="{{ supplier_url }}/bookings/{{ booking_id }}" class="button">Lihat Detail Pemesanan</a>
-        </div>
-        
-        <p style="margin-top: 30px;"><strong>Catatan:</strong> Mohon siapkan layanan sesuai dengan detail pemesanan. Platform akan menghubungi Anda jika ada informasi tambahan.</p>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Pemesanan Baru{% endblock %}
+{% block preheader %}Ada pemesanan baru untuk {{ tour_package_name }}.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#15803D;">Pemesanan baru</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Ada pemesanan untuk paket Anda</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo <strong>{{ supplier_name }}</strong>,</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Selamat, ada pemesanan baru untuk paket tur Anda. Berikut detailnya:
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr><td style="padding:16px 18px 8px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Detail pemesanan</td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nomor pemesanan</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ booking_number }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nama paket</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ tour_package_name }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Dipesan oleh</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ booked_by_name }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Email</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ booked_by_email }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal keberangkatan</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ departure_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Jumlah kursi</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ seats_booked }} kursi</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Total pemesanan</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ total_amount_formatted }}</td></tr></table></td></tr>
+  <tr><td style="padding:12px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:14px; font-weight:700; color:#111418;">Pendapatan Anda</td><td class="stack" align="right" style="font-size:16px; font-weight:700; color:#15803D;">{{ supplier_earnings_formatted }}</td></tr></table></td></tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#F0FDF4; border-left:3px solid #16A34A;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#166534;">
+      Platform fee: {{ platform_fee_formatted }}. Pendapatan Anda setelah platform fee: <strong>{{ supplier_earnings_formatted }}</strong>.
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ supplier_url }}/bookings/{{ booking_id }}" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Lihat Detail Pemesanan</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Mohon siapkan layanan sesuai detail pemesanan. Platform akan menghubungi Anda jika ada informasi tambahan.
+</p>
+{% endblock %}

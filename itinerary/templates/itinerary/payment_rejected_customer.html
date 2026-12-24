@@ -1,168 +1,64 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran Ditolak - Perlu Tindakan</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .header {
-            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-            color: white;
-            padding: 30px 20px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .content {
-            background: #f8f9fa;
-            padding: 30px 20px;
-            border-radius: 0 0 10px 10px;
-        }
-        .rejection-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .detail-label {
-            font-weight: bold;
-            color: #666;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .warning-box {
-            background: #fee2e2;
-            border-left: 4px solid #dc2626;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .info-box {
-            background: #e0e7ff;
-            border-left: 4px solid #6366f1;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .button {
-            display: inline-block;
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            color: white;
-            padding: 15px 40px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 20px 0;
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid #e9ecef;
-            color: #666;
-            font-size: 14px;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>⚠️ Pembayaran Ditolak</h1>
-        <p>Diperlukan Tindakan Segera</p>
-    </div>
-    
-    <div class="content">
-        <p>Halo <strong>{{ customer_name }}</strong>,</p>
-        
-        <p>Mohon maaf, pembayaran Anda untuk transaksi <strong>{{ transaction_number }}</strong> tidak dapat diverifikasi dan telah ditolak.</p>
-        
-        <div class="rejection-card">
-            <h2 style="margin-top: 0; color: #dc2626;">Detail Transaksi</h2>
-            
-            <div class="detail-row">
-                <span class="detail-label">Nomor Transaksi:</span>
-                <span class="detail-value"><strong>{{ transaction_number }}</strong></span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Itinerary:</span>
-                <span class="detail-value">{{ itinerary_title }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Upload:</span>
-                <span class="detail-value">{{ upload_date }}</span>
-            </div>
-            
-            <div class="detail-row" style="font-size: 18px; font-weight: bold; color: #dc2626;">
-                <span class="detail-label">Jumlah yang Harus Dibayar:</span>
-                <span class="detail-value">{{ total_amount_formatted }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Status:</span>
-                <span class="detail-value"><strong style="color: #dc2626;">DITOLAK</strong></span>
-            </div>
-        </div>
-        
-        {% if rejection_reason %}
-        <div class="warning-box">
-            <strong>📝 Alasan Penolakan:</strong>
-            <p style="margin: 10px 0;">{{ rejection_reason }}</p>
-        </div>
-        {% endif %}
-        
-        <div class="info-box">
-            <strong>🔄 Langkah Selanjutnya:</strong>
-            <p style="margin: 10px 0;">Untuk melanjutkan transaksi, silakan:</p>
-            <ol style="margin: 10px 0;">
-                <li>Periksa kembali detail pembayaran Anda</li>
-                <li>Pastikan jumlah transfer sesuai dengan total yang harus dibayar</li>
-                <li>Upload bukti transfer yang baru dan jelas</li>
-                <li>Pastikan semua informasi terlihat dengan jelas (tanggal, jumlah, rekening tujuan)</li>
-            </ol>
-        </div>
-        
-        <div style="text-align: center;">
-            <a href="{{ transaction_url }}" class="button">Upload Ulang Bukti Pembayaran</a>
-        </div>
-        
-        <div class="info-box">
-            <strong>💡 Tips Upload Bukti Transfer:</strong>
-            <ul style="margin: 10px 0;">
-                <li>Gunakan foto/screenshot yang jelas dan tidak buram</li>
-                <li>Pastikan semua informasi terlihat lengkap</li>
-                <li>Format file: JPG, PNG, atau PDF</li>
-                <li>Ukuran maksimal: 5MB</li>
-            </ul>
-        </div>
-        
-        <p style="margin-top: 30px;">Jika Anda memiliki pertanyaan atau memerlukan bantuan, silakan hubungi tim support kami.</p>
-    </div>
-    
-    <div class="footer">
-        <p><strong>{{ company_name }}</strong></p>
-        <p>{{ company_address }}</p>
-        <p>Email: {{ support_email }} | Phone: {{ support_phone }}</p>
-        <p style="margin-top: 20px; font-size: 12px; color: #999;">
-            Email ini dikirim otomatis. Silakan jangan balas email ini.
-        </p>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Pembayaran Ditolak - Perlu Tindakan{% endblock %}
+{% block preheader %}Pembayaran transaksi {{ transaction_number }} ditolak. Unggah ulang bukti transfer.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#B91C1C;">Pembayaran ditolak</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Pembayaran perlu diunggah ulang</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo <strong>{{ customer_name }}</strong>,</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Pembayaran Anda untuk transaksi <strong>{{ transaction_number }}</strong> tidak dapat diverifikasi dan telah ditolak.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr><td style="padding:16px 18px 8px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Detail transaksi</td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nomor transaksi</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ transaction_number }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Itinerary</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ itinerary_title }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal unggah</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ upload_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Jumlah yang harus dibayar</td><td class="stack" align="right" style="font-size:14px; font-weight:700; color:#B91C1C;">{{ total_amount_formatted }}</td></tr></table></td></tr>
+  <tr><td style="padding:12px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Status</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#B91C1C;">DITOLAK</td></tr></table></td></tr>
+</table>
+
+{% if rejection_reason %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px; background-color:#FEF2F2; border-left:3px solid #DC2626;">
+  <tr>
+    <td style="padding:14px 16px;">
+      <p style="margin:0 0 6px; font-size:13px; line-height:18px; font-weight:700; color:#7F1D1D;">Alasan penolakan</p>
+      <p style="margin:0; font-size:13px; line-height:20px; color:#7F1D1D;">{{ rejection_reason }}</p>
+    </td>
+  </tr>
+</table>
+{% endif %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#F0F4FF; border-left:3px solid #2563EB;">
+  <tr>
+    <td style="padding:14px 16px;">
+      <p style="margin:0 0 8px; font-size:14px; line-height:20px; font-weight:700; color:#111418;">Langkah selanjutnya</p>
+      <p style="margin:0 0 4px; font-size:13px; line-height:20px; color:#3F3A36;">Periksa detail pembayaran, pastikan jumlah transfer sesuai, lalu unggah bukti yang baru dan jelas.</p>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ transaction_url }}" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Upload Ulang Bukti Pembayaran</a>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#3F3A36;">
+      Gunakan foto atau screenshot yang jelas. Format: JPG, PNG, atau PDF. Ukuran maksimal 5MB.
+    </td>
+  </tr>
+</table>
+{% endblock %}

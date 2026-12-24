@@ -99,7 +99,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -313,6 +313,10 @@ DEFAULT_FROM_EMAIL = _email_settings.get("DEFAULT_FROM_EMAIL") or os.environ.get
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000')
 SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', 'dcgoholiday@gmail.com')
 SUPPORT_PHONE = os.environ.get('SUPPORT_PHONE', '+62811650123')
+EMAIL_LOGO_URL = os.environ.get(
+    'EMAIL_LOGO_URL',
+    f"{FRONTEND_URL.rstrip('/')}/icon-192.png",
+)
 
 # Required second factor for the Hermes agent API (/api/v1/agent/): staff JWT
 # requests must also send a matching X-Agent-Key. If unset, the agent API is

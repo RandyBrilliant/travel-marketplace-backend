@@ -1,184 +1,62 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengingat: Akses Itinerary Akan Berakhir</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .header {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: white;
-            padding: 30px 20px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .content {
-            background: #f8f9fa;
-            padding: 30px 20px;
-            border-radius: 0 0 10px 10px;
-        }
-        .reminder-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .detail-label {
-            font-weight: bold;
-            color: #666;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .warning-box {
-            background: #fed7aa;
-            border-left: 4px solid #f59e0b;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .info-box {
-            background: #e0e7ff;
-            border-left: 4px solid #6366f1;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .button {
-            display: inline-block;
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            color: white;
-            padding: 15px 40px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 20px 0;
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .countdown {
-            text-align: center;
-            background: #fef3c7;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            font-size: 24px;
-            font-weight: bold;
-            color: #d97706;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid #e9ecef;
-            color: #666;
-            font-size: 14px;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>⏰ Pengingat Penting!</h1>
-        <p>Akses Itinerary Anda Akan Berakhir</p>
-    </div>
-    
-    <div class="content">
-        <p>Halo <strong>{{ customer_name }}</strong>,</p>
-        
-        <p>Ini adalah pengingat bahwa akses Anda ke itinerary <strong>{{ itinerary_title }}</strong> akan segera berakhir.</p>
-        
-        <div class="countdown">
-            ⏱️ {{ days_remaining }} Hari Lagi
-        </div>
-        
-        <div class="reminder-card">
-            <h2 style="margin-top: 0; color: #f59e0b;">Detail Itinerary</h2>
-            
-            <div class="detail-row">
-                <span class="detail-label">Nomor Transaksi:</span>
-                <span class="detail-value"><strong>{{ transaction_number }}</strong></span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Itinerary:</span>
-                <span class="detail-value">{{ itinerary_title }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Keberangkatan:</span>
-                <span class="detail-value">{{ departure_date }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Kedatangan:</span>
-                <span class="detail-value">{{ arrival_date }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Durasi:</span>
-                <span class="detail-value">{{ duration }}</span>
-            </div>
-            
-            <div class="detail-row" style="font-size: 18px; font-weight: bold; color: #dc2626;">
-                <span class="detail-label">Akses Berakhir Pada:</span>
-                <span class="detail-value">{{ expires_at }}</span>
-            </div>
-        </div>
-        
-        <div class="warning-box">
-            <strong>⚠️ Tindakan yang Disarankan:</strong>
-            <p style="margin: 10px 0;">Sebelum akses Anda berakhir, pastikan untuk:</p>
-            <ul style="margin: 10px 0;">
-                <li>Meninjau kembali seluruh detail itinerary</li>
-                <li>Menyimpan screenshot atau catatan penting</li>
-                <li>Mencatat semua informasi kontak yang diperlukan</li>
-                <li>Memastikan Anda memiliki semua detail perjalanan</li>
-            </ul>
-        </div>
-        
-        <div style="text-align: center;">
-            <a href="{{ itinerary_url }}" class="button">Akses Itinerary Sekarang</a>
-        </div>
-        
-        <div class="info-box">
-            <strong>📋 Yang Perlu Anda Simpan:</strong>
-            <ul style="margin: 10px 0;">
-                <li>Jadwal harian perjalanan</li>
-                <li>Detail destinasi dan aktivitas</li>
-                <li>Informasi akomodasi (nama hotel, alamat, nomor telepon)</li>
-                <li>Detail transportasi (nomor penerbangan, waktu keberangkatan)</li>
-                <li>Kontak emergency dan tour guide</li>
-                <li>Tips dan rekomendasi lokasi</li>
-            </ul>
-        </div>
-        
-        <p style="margin-top: 30px;">Jika Anda memiliki pertanyaan atau memerlukan bantuan, jangan ragu untuk menghubungi tim support kami.</p>
-        
-        <p>Selamat menikmati perjalanan Anda! 🎉</p>
-    </div>
-    
-    <div class="footer">
-        <p><strong>{{ company_name }}</strong></p>
-        <p>{{ company_address }}</p>
-        <p>Email: {{ support_email }} | Phone: {{ support_phone }}</p>
-        <p style="margin-top: 20px; font-size: 12px; color: #999;">
-            Email ini dikirim otomatis. Silakan jangan balas email ini.
-        </p>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Pengingat: Akses Itinerary Akan Berakhir{% endblock %}
+{% block preheader %}Akses itinerary {{ itinerary_title }} akan berakhir dalam {{ days_remaining }} hari.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#B45309;">Pengingat akses</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Akses itinerary akan segera berakhir</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo <strong>{{ customer_name }}</strong>,</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Akses Anda ke itinerary <strong>{{ itinerary_title }}</strong> akan segera berakhir.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#FFF8EB; border:1px solid #FDE68A;">
+  <tr>
+    <td align="center" style="padding:20px 16px;">
+      <p style="margin:0 0 4px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#B45309;">Sisa waktu</p>
+      <p style="margin:0; font-size:28px; line-height:34px; font-weight:700; color:#111418;">{{ days_remaining }} hari lagi</p>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr><td style="padding:16px 18px 8px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Detail itinerary</td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nomor transaksi</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ transaction_number }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Itinerary</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ itinerary_title }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal keberangkatan</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ departure_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal kedatangan</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ arrival_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Durasi</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ duration }}</td></tr></table></td></tr>
+  <tr><td style="padding:12px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Akses berakhir pada</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#B91C1C;">{{ expires_at }}</td></tr></table></td></tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#FFF8EB; border-left:3px solid #D97706;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#7C4A03;">
+      Sebelum akses berakhir, tinjau itinerary, simpan catatan penting, dan pastikan Anda punya semua detail perjalanan.
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ itinerary_url }}" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Akses Itinerary Sekarang</a>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F0F4FF; border-left:3px solid #2563EB;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#3F3A36;">
+      Simpan jadwal harian, destinasi, akomodasi, transportasi, kontak darurat, dan tips lokasi.
+    </td>
+  </tr>
+</table>
+{% endblock %}

@@ -1,177 +1,49 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akun Supplier Anda Telah Disetujui</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #2c3e50;
-            background-color: #f8f9fa;
-            padding: 20px;
-        }
-        .email-wrapper {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-        }
-        .header {
-            padding: 40px 40px 30px;
-            text-align: center;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            color: #0d6efd;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-        .tagline {
-            font-size: 13px;
-            color: #6c757d;
-            font-weight: 400;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .content {
-            padding: 40px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #2c3e50;
-            margin-bottom: 24px;
-        }
-        .message {
-            font-size: 15px;
-            color: #495057;
-            margin-bottom: 24px;
-            line-height: 1.7;
-        }
-        .approval-badge {
-            margin: 32px 0;
-            padding: 24px;
-            background: linear-gradient(135deg, #198754 0%, #157347 100%);
-            color: #ffffff;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .approval-badge-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .approval-badge-text {
-            font-size: 14px;
-            opacity: 0.95;
-        }
-        .button-container {
-            text-align: center;
-            margin: 32px 0;
-        }
-        .button {
-            display: inline-block;
-            padding: 14px 32px;
-            background-color: #0d6efd;
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 15px;
-            transition: background-color 0.2s;
-        }
-        .button:hover {
-            background-color: #0b5ed7;
-        }
-        .footer {
-            padding: 30px 40px;
-            background-color: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-            text-align: center;
-        }
-        .footer-text {
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 8px;
-        }
-        .footer-brand {
-            font-size: 11px;
-            color: #adb5bd;
-        }
-        @media only screen and (max-width: 600px) {
-            .header, .content, .footer {
-                padding: 24px;
-            }
-            .logo {
-                font-size: 24px;
-            }
-            .button {
-                padding: 12px 24px;
-                font-size: 14px;
-            }
-            .approval-badge {
-                padding: 20px;
-            }
-            .approval-badge-title {
-                font-size: 18px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="email-wrapper">
-        <div class="header">
-            <div class="logo">DC Network</div>
-            <div class="tagline">Travel Marketplace</div>
-        </div>
-        
-        <div class="content">
-            <div class="greeting">
-                Halo {{ company_name }},
-            </div>
-            
-            <div class="message">
-                Kami senang memberitahu Anda bahwa akun supplier Anda telah <strong>disetujui</strong> oleh tim admin kami. Anda sekarang dapat mengakses dashboard supplier dan mulai membuat serta mengelola paket tur Anda.
-            </div>
-            
-            <div class="approval-badge">
-                <div class="approval-badge-title">✓ Akun Anda Telah Disetujui!</div>
-                <div class="approval-badge-text">Selamat! Anda sekarang dapat menggunakan semua fitur supplier.</div>
-            </div>
-            
-            <div class="message">
-                Dengan akun supplier yang telah disetujui, Anda dapat:
-            </div>
-            
-            <ul style="margin: 24px 0; padding-left: 24px; color: #495057; line-height: 1.8;">
-                <li>Membuat dan mengelola paket tur</li>
-                <li>Menetapkan harga dan ketersediaan</li>
-                <li>Melacak pemesanan dari reseller</li>
-                <li>Mengunggah foto dan itinerari terperinci</li>
-                <li>Mengelola tanggal keberangkatan</li>
-            </ul>
-            
-            <div class="button-container">
-                <a href="{{ FRONTEND_URL }}/supplier" class="button">Akses Dashboard Supplier</a>
-            </div>
-            
-            <div class="message" style="margin-top: 32px;">
-                Jika Anda memiliki pertanyaan atau membutuhkan bantuan, tim dukungan kami siap membantu. Kami berharap dapat bekerja sama dengan Anda!
-            </div>
-        </div>
-        
-        <div class="footer">
-            <div class="footer-text">Terima kasih telah bergabung dengan DCNetwork!</div>
-            <div class="footer-brand">&copy; {% now "Y" %} DCNetwork. Semua hak dilindungi.</div>
-        </div>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
 
+{% block title %}Akun Supplier Anda Telah Disetujui{% endblock %}
+{% block preheader %}Akun supplier {{ company_name }} sudah disetujui. Anda bisa mulai mengelola paket tur.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#15803D;">Supplier disetujui</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Akun supplier Anda aktif</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo {{ company_name }},</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Akun supplier Anda telah <strong>disetujui</strong>. Anda sekarang dapat masuk ke dashboard dan mulai membuat serta mengelola paket tur.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#F0FDF4; border:1px solid #BBF7D0;">
+  <tr>
+    <td style="padding:18px 20px;">
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#166534;">Selamat, akun Anda disetujui</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#166534;">Semua fitur supplier sudah tersedia untuk Anda.</p>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 10px; font-size:14px; line-height:20px; font-weight:700; color:#111418;">Yang bisa Anda lakukan sekarang</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Membuat dan mengelola paket tur</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Menetapkan harga dan ketersediaan</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Melacak pemesanan dari reseller</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Mengunggah foto dan itinerari terperinci</td></tr>
+  <tr><td style="padding:8px 0; font-size:14px; line-height:22px; color:#3F3A36;">Mengelola tanggal keberangkatan</td></tr>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ FRONTEND_URL }}/supplier" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Akses Dashboard Supplier</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Jika Anda membutuhkan bantuan, tim dukungan kami siap membantu.
+</p>
+{% endblock %}

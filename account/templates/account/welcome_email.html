@@ -1,242 +1,85 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Selamat Datang di DCNetwork</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #2c3e50;
-            background-color: #f8f9fa;
-            padding: 20px;
-        }
-        .email-wrapper {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-        }
-        .header {
-            padding: 40px 40px 30px;
-            text-align: center;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            color: #0d6efd;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-        .tagline {
-            font-size: 13px;
-            color: #6c757d;
-            font-weight: 400;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .content {
-            padding: 40px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #2c3e50;
-            margin-bottom: 24px;
-        }
-        .message {
-            font-size: 15px;
-            color: #495057;
-            margin-bottom: 24px;
-            line-height: 1.7;
-        }
-        .welcome-badge {
-            margin: 32px 0;
-            padding: 24px;
-            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
-            color: #ffffff;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .welcome-badge-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .welcome-badge-text {
-            font-size: 14px;
-            opacity: 0.95;
-        }
-        .features {
-            margin: 32px 0;
-            padding: 24px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            border-left: 3px solid #0d6efd;
-        }
-        .features-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 16px;
-        }
-        .feature-item {
-            margin: 12px 0;
-            padding-left: 24px;
-            position: relative;
-            font-size: 14px;
-            color: #495057;
-            line-height: 1.6;
-        }
-        .feature-item:before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: #198754;
-            font-weight: 700;
-            font-size: 16px;
-        }
-        .button-container {
-            text-align: center;
-            margin: 32px 0;
-        }
-        .button {
-            display: inline-block;
-            padding: 14px 32px;
-            background-color: #0d6efd;
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 15px;
-            transition: background-color 0.2s;
-        }
-        .button:hover {
-            background-color: #0b5ed7;
-        }
-        .footer {
-            padding: 30px 40px;
-            background-color: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-            text-align: center;
-        }
-        .footer-text {
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 8px;
-        }
-        .footer-brand {
-            font-size: 11px;
-            color: #adb5bd;
-        }
-        @media only screen and (max-width: 600px) {
-            .header, .content, .footer {
-                padding: 24px;
-            }
-            .logo {
-                font-size: 24px;
-            }
-            .button {
-                padding: 12px 24px;
-                font-size: 14px;
-            }
-            .welcome-badge {
-                padding: 20px;
-            }
-            .welcome-badge-title {
-                font-size: 18px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="email-wrapper">
-        <div class="header">
-            <div class="logo">DC Network</div>
-            <div class="tagline">Travel Marketplace</div>
-        </div>
-        
-        <div class="content">
-            <div class="greeting">
-                Halo {% if profile_name %}{{ profile_name }}{% else %}{{ user.email }}{% endif %},
-            </div>
-            
-            <div class="message">
-                Selamat datang di DC Network! Kami senang Anda bergabung dengan komunitas marketplace travel kami. Akun Anda telah berhasil dibuat dan Anda siap untuk memulai perjalanan Anda bersama kami.
-            </div>
-            
-            {% if user.role == 'SUPPLIER' %}
-            <div class="welcome-badge">
-                <div class="welcome-badge-title">Anda terdaftar sebagai Supplier!</div>
-                <div class="welcome-badge-text">Mulai daftarkan paket tur menakjubkan Anda dan jangkau ribuan pelancong di seluruh dunia.</div>
-            </div>
-            {% elif user.role == 'CUSTOMER' %}
-            <div class="welcome-badge">
-                <div class="welcome-badge-title">Anda terdaftar sebagai Customer!</div>
-                <div class="welcome-badge-text">Jelajahi berbagai paket tur menarik dan mulailah merencanakan petualangan Anda berikutnya bersama kami.</div>
-            {% elif user.role == 'RESELLER' %}
-            <div class="welcome-badge">
-                <div class="welcome-badge-title">Anda terdaftar sebagai Reseller!</div>
-                <div class="welcome-badge-text">Mulai pesan tur untuk pelanggan Anda dan dapatkan komisi dari setiap pemesanan yang berhasil.</div>
-            </div>
-            {% elif user.role == 'STAFF' %}
-            <div class="welcome-badge">
-                <div class="welcome-badge-title">Anda terdaftar sebagai Staff!</div>
-                <div class="welcome-badge-text">Selamat bergabung dengan tim! Anda sekarang dapat mengelola dan mengawasi operasi marketplace.</div>
-            </div>
-            {% endif %}
-            
-            <div class="features">
-                <div class="features-title">Yang bisa Anda lakukan:</div>
-                {% if user.role == 'SUPPLIER' %}
-                <div class="feature-item">Membuat dan mengelola paket tur</div>
-                <div class="feature-item">Menetapkan harga dan ketersediaan</div>
-                <div class="feature-item">Melacak pemesanan dan mengelola tanggal</div>
-                <div class="feature-item">Mengunggah foto dan itinerari terperinci</div>
-                {% elif user.role == 'CUSTOMER' %}
-                <div class="feature-item">Menjelajahi berbagai paket tur</div>
-                <div class="feature-item">Memesan tur dengan mudah</div>
-                <div class="feature-item">Mengelola pemesanan Anda</div>
-                {% elif user.role == 'RESELLER' %}
-                <div class="feature-item">Menjelajahi paket tur yang tersedia</div>
-                <div class="feature-item">Memesan tur untuk pelanggan Anda</div>
-                <div class="feature-item">Dapatkan komisi dari pemesanan</div>
-                <div class="feature-item">Kelola jaringan reseller Anda</div>
-                {% else %}
-                <div class="feature-item">Akses dashboard admin</div>
-                <div class="feature-item">Kelola pengguna dan profil</div>
-                <div class="feature-item">Awasi pemesanan dan pembayaran</div>
-                <div class="feature-item">Konfigurasi pengaturan sistem</div>
-                {% endif %}
-            </div>
-            
-            <div class="button-container">
-                {% if user.role == 'SUPPLIER' %}
-                <a href="{{ FRONTEND_URL }}/supplier" class="button">Buka Dashboard</a>
-                {% elif user.role == 'CUSTOMER' %}
-                <a href="{{ FRONTEND_URL }}/tours/search" class="button">Jelajahi Paket Tur</a>
-                {% elif user.role == 'RESELLER' %}
-                <a href="{{ FRONTEND_URL }}/profile" class="button">Buka Profil</a>
-                {% else %}
-                <a href="{{ FRONTEND_URL }}/admin" class="button">Buka Dashboard</a>
-                {% endif %}
-                
-            </div>
-            
-            <div class="message" style="margin-top: 32px;">
-                Jika Anda memiliki pertanyaan atau membutuhkan bantuan, tim dukungan kami siap membantu. Kami bersemangat melihat apa yang akan Anda capai dengan DCNetwork!
-            </div>
-        </div>
-        
-        <div class="footer">
-            <div class="footer-text">Terima kasih telah memilih DCNetwork!</div>
-            <div class="footer-brand">&copy; {% now "Y" %} DCNetwork. Semua hak dilindungi.</div>
-        </div>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Selamat Datang di DC Network{% endblock %}
+{% block preheader %}Akun DC Network Anda sudah aktif. Mulai jelajahi paket tur dan kelola perjalanan Anda.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#2563EB;">Selamat datang</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Halo {% if profile_name %}{{ profile_name }}{% else %}{{ user.email }}{% endif %}</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Selamat datang di DC Network. Akun Anda sudah berhasil dibuat, dan Anda siap merencanakan perjalanan berikutnya bersama kami.
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px; background-color:#F0F4FF; border:1px solid #D9E4FB;">
+  <tr>
+    <td style="padding:18px 20px;">
+      {% if user.role == 'SUPPLIER' %}
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Anda terdaftar sebagai Supplier</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#3F3A36;">Daftarkan paket tur Anda dan jangkau lebih banyak pelancong di seluruh Indonesia.</p>
+      {% elif user.role == 'CUSTOMER' %}
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Anda terdaftar sebagai Customer</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#3F3A36;">Jelajahi paket tur pilihan dan mulai rencanakan petualangan Anda berikutnya.</p>
+      {% elif user.role == 'RESELLER' %}
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Anda terdaftar sebagai Reseller</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#3F3A36;">Pesan tur untuk pelanggan Anda dan dapatkan komisi dari setiap pemesanan yang berhasil.</p>
+      {% elif user.role == 'STAFF' %}
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Anda terdaftar sebagai Staff</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#3F3A36;">Selamat bergabung dengan tim. Anda sekarang dapat mengelola operasional marketplace.</p>
+      {% else %}
+      <p style="margin:0 0 6px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Akun Anda sudah aktif</p>
+      <p style="margin:0; font-size:14px; line-height:22px; color:#3F3A36;">Masuk ke DC Network untuk mulai menggunakan marketplace.</p>
+      {% endif %}
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 10px; font-size:14px; line-height:20px; font-weight:700; color:#111418;">Yang bisa Anda lakukan</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+  {% if user.role == 'SUPPLIER' %}
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Membuat dan mengelola paket tur</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Menetapkan harga dan ketersediaan</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Melacak pemesanan dan mengelola tanggal</td></tr>
+  <tr><td style="padding:8px 0; font-size:14px; line-height:22px; color:#3F3A36;">Mengunggah foto dan itinerari terperinci</td></tr>
+  {% elif user.role == 'CUSTOMER' %}
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Menjelajahi berbagai paket tur</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Memesan tur dengan mudah</td></tr>
+  <tr><td style="padding:8px 0; font-size:14px; line-height:22px; color:#3F3A36;">Mengelola pemesanan Anda</td></tr>
+  {% elif user.role == 'RESELLER' %}
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Menjelajahi paket tur yang tersedia</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Memesan tur untuk pelanggan Anda</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Mendapatkan komisi dari pemesanan</td></tr>
+  <tr><td style="padding:8px 0; font-size:14px; line-height:22px; color:#3F3A36;">Mengelola jaringan reseller Anda</td></tr>
+  {% else %}
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Mengakses dashboard admin</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Mengelola pengguna dan profil</td></tr>
+  <tr><td style="padding:8px 0; border-bottom:1px solid #E4EAF5; font-size:14px; line-height:22px; color:#3F3A36;">Mengawasi pemesanan dan pembayaran</td></tr>
+  <tr><td style="padding:8px 0; font-size:14px; line-height:22px; color:#3F3A36;">Mengatur konfigurasi sistem</td></tr>
+  {% endif %}
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      {% if user.role == 'SUPPLIER' %}
+      <a href="{{ FRONTEND_URL }}/supplier" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Buka Dashboard</a>
+      {% elif user.role == 'CUSTOMER' %}
+      <a href="{{ FRONTEND_URL }}/tours/search" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Jelajahi Paket Tur</a>
+      {% elif user.role == 'RESELLER' %}
+      <a href="{{ FRONTEND_URL }}/profile" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Buka Profil</a>
+      {% else %}
+      <a href="{{ FRONTEND_URL }}/admin" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Buka Dashboard</a>
+      {% endif %}
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Jika Anda punya pertanyaan, tim dukungan kami siap membantu.
+</p>
+{% endblock %}

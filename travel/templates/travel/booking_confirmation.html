@@ -1,143 +1,51 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konfirmasi Pemesanan</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .header {
-            background: linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%);
-            color: white;
-            padding: 30px 20px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .content {
-            background: #f8f9fa;
-            padding: 30px 20px;
-            border-radius: 0 0 10px 10px;
-        }
-        .booking-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .detail-label {
-            font-weight: bold;
-            color: #666;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .highlight {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-            border-left: 4px solid #2563EB;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid #e9ecef;
-            color: #666;
-            font-size: 14px;
-        }
-        .button {
-            display: inline-block;
-            background: #2563EB;
-            color: white;
-            padding: 12px 30px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>✅ Pemesanan Berhasil!</h1>
-        <p>Terima kasih atas pemesanan Anda</p>
-    </div>
-    
-    <div class="content">
-        <p>Halo <strong>{{ customer_name }}</strong>,</p>
-        
-        <p>Pemesanan Anda telah kami terima dan sedang dalam proses konfirmasi. Berikut adalah detail pemesanan Anda:</p>
-        
-        <div class="booking-card">
-            <h2 style="margin-top: 0; color: #2563EB;">{{ tour_package_name }}</h2>
-            
-            <div class="detail-row">
-                <span class="detail-label">Nomor Pemesanan:</span>
-                <span class="detail-value"><strong>{{ booking_number }}</strong></span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Keberangkatan:</span>
-                <span class="detail-value">{{ departure_date }}</span>
-            </div>
-            
-            <div class="detail-row">
-                <span class="detail-label">Jumlah Kursi:</span>
-                <span class="detail-value">{{ seats_booked }} kursi</span>
-            </div>
-            
-            {% if promo_code %}
-            <div class="detail-row" style="color: #16a34a;">
-                <span class="detail-label">Kode Promo:</span>
-                <span class="detail-value">{{ promo_code }} (-{{ promo_discount_formatted }})</span>
-            </div>
-            {% endif %}
-            
-            <div class="detail-row" style="font-size: 18px; font-weight: bold; border-bottom: 2px solid #2563EB;">
-                <span class="detail-label">Total Pembayaran:</span>
-                <span class="detail-value" style="color: #2563EB;">{{ total_amount_formatted }}</span>
-            </div>
-        </div>
-        
-        <div class="highlight">
-            <strong>📋 Langkah Selanjutnya:</strong>
-            <ol style="margin: 10px 0; padding-left: 20px;">
-                <li>Tim kami akan menghubungi Anda dalam 1x24 jam untuk konfirmasi</li>
-                <li>Silakan siapkan dokumen yang diperlukan (paspor, visa jika diperlukan)</li>
-                <li>Tunggu konfirmasi pembayaran dari tim kami</li>
-            </ol>
-        </div>
-        
-        <div style="text-align: center;">
-            <a href="{{ site_url }}/bookings" class="button">Lihat Detail Pemesanan</a>
-        </div>
-        
-        <p style="margin-top: 30px;">Jika Anda memiliki pertanyaan, silakan hubungi kami melalui:</p>
-        <ul>
-            <li>Email: {{ support_email }}</li>
-            <li>WhatsApp: {{ support_phone }}</li>
-        </ul>
-        
-        <div class="footer">
-            <p><strong>{{ company_name }}</strong></p>
-            <p>{{ company_address }}</p>
-            <p>Email ini dikirim secara otomatis, mohon tidak membalas email ini.</p>
-        </div>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Konfirmasi Pemesanan{% endblock %}
+{% block preheader %}Pemesanan {{ booking_number }} untuk {{ tour_package_name }} sudah kami terima.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#2563EB;">Pemesanan diterima</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Pemesanan Anda sedang diproses</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo <strong>{{ customer_name }}</strong>,</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Pemesanan Anda telah kami terima dan sedang dalam proses konfirmasi. Berikut detailnya:
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr>
+    <td style="padding:16px 18px 8px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">{{ tour_package_name }}</td>
+  </tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nomor pemesanan</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ booking_number }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal keberangkatan</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ departure_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Jumlah kursi</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ seats_booked }} kursi</td></tr></table></td></tr>
+  {% if promo_code %}
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#15803D;">Kode promo</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#15803D;">{{ promo_code }} (−{{ promo_discount_formatted }})</td></tr></table></td></tr>
+  {% endif %}
+  <tr><td style="padding:12px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:14px; font-weight:700; color:#111418;">Total pembayaran</td><td class="stack" align="right" style="font-size:16px; font-weight:700; color:#2563EB;">{{ total_amount_formatted }}</td></tr></table></td></tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#F0F4FF; border-left:3px solid #2563EB;">
+  <tr>
+    <td style="padding:14px 16px;">
+      <p style="margin:0 0 8px; font-size:14px; line-height:20px; font-weight:700; color:#111418;">Langkah selanjutnya</p>
+      <p style="margin:0 0 4px; font-size:13px; line-height:20px; color:#3F3A36;">1. Tim kami akan menghubungi Anda dalam 1×24 jam untuk konfirmasi.</p>
+      <p style="margin:0 0 4px; font-size:13px; line-height:20px; color:#3F3A36;">2. Siapkan dokumen yang diperlukan, seperti paspor atau visa jika dibutuhkan.</p>
+      <p style="margin:0; font-size:13px; line-height:20px; color:#3F3A36;">3. Tunggu konfirmasi pembayaran dari tim kami.</p>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ site_url }}/bookings" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Lihat Detail Pemesanan</a>
+    </td>
+  </tr>
+</table>
+{% endblock %}

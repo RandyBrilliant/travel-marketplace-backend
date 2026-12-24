@@ -1,177 +1,46 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Email Anda - DC Network</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #2c3e50;
-            background-color: #f8f9fa;
-            padding: 20px;
-        }
-        .email-wrapper {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-        }
-        .header {
-            padding: 40px 40px 30px;
-            text-align: center;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            color: #0d6efd;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-        .tagline {
-            font-size: 13px;
-            color: #6c757d;
-            font-weight: 400;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .content {
-            padding: 40px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #2c3e50;
-            margin-bottom: 24px;
-        }
-        .message {
-            font-size: 15px;
-            color: #495057;
-            margin-bottom: 32px;
-            line-height: 1.7;
-        }
-        .button-container {
-            text-align: center;
-            margin: 32px 0;
-        }
-        .button {
-            display: inline-block;
-            padding: 14px 32px;
-            background-color: #0d6efd;
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 15px;
-            transition: background-color 0.2s;
-        }
-        .button:hover {
-            background-color: #0b5ed7;
-        }
-        .link-fallback {
-            margin-top: 24px;
-            padding: 16px;
-            background-color: #f8f9fa;
-            border-radius: 6px;
-            border-left: 3px solid #0d6efd;
-        }
-        .link-fallback-text {
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 8px;
-        }
-        .link-fallback-url {
-            font-size: 11px;
-            color: #0d6efd;
-            word-break: break-all;
-            font-family: 'Courier New', monospace;
-        }
-        .note {
-            margin-top: 32px;
-            padding: 16px;
-            background-color: #fff3cd;
-            border-left: 3px solid #ffc107;
-            border-radius: 4px;
-        }
-        .note-text {
-            font-size: 13px;
-            color: #856404;
-            line-height: 1.6;
-        }
-        .footer {
-            padding: 30px 40px;
-            background-color: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-            text-align: center;
-        }
-        .footer-text {
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 8px;
-        }
-        .footer-brand {
-            font-size: 11px;
-            color: #adb5bd;
-        }
-        @media only screen and (max-width: 600px) {
-            .header, .content, .footer {
-                padding: 24px;
-            }
-            .logo {
-                font-size: 24px;
-            }
-            .button {
-                padding: 12px 24px;
-                font-size: 14px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="email-wrapper">
-        <div class="header">
-            <div class="logo">DC Network</div>
-            <div class="tagline">Travel Marketplace</div>
-        </div>
-        
-        <div class="content">
-            <div class="greeting">
-                Halo{% if user.email %} {{ user.email }}{% endif %},
-            </div>
-            
-            <div class="message">
-                Selamat datang di DC Network! Kami senang Anda bergabung dengan komunitas marketplace travel kami.
-            </div>
-            
-            <div class="message">
-                Untuk memulai, silakan verifikasi alamat email Anda dengan mengklik tombol di bawah ini. Ini membantu kami memastikan keamanan akun Anda.
-            </div>
-            
-            <div class="button-container">
-                <a href="{{ verification_url }}" class="button">Verifikasi Alamat Email</a>
-            </div>
-            
-            <div class="link-fallback">
-                <div class="link-fallback-text">Atau salin dan tempel tautan ini ke browser Anda:</div>
-                <div class="link-fallback-url">{{ verification_url }}</div>
-            </div>
-            
-            <div class="note">
-                <div class="note-text">
-                    <strong>Catatan:</strong> Tautan verifikasi ini akan kadaluarsa dalam 24 jam. Jika Anda tidak membuat akun dengan DC Network, silakan abaikan email ini.
-                </div>
-            </div>
-        </div>
-        
-        <div class="footer">
-            <div class="footer-text">Butuh bantuan? Hubungi tim dukungan kami.</div>
-            <div class="footer-brand">&copy; {% now "Y" %} DCNetwork. Semua hak dilindungi.</div>
-        </div>
-    </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+
+{% block title %}Verifikasi Email Anda - DC Network{% endblock %}
+{% block preheader %}Verifikasi alamat email Anda untuk mengaktifkan akun DC Network.{% endblock %}
+
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#2563EB;">Keamanan akun</p>
+{% endblock %}
+
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Verifikasi alamat email Anda</h1>
+{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Halo{% if user.email %} {{ user.email }}{% endif %},
+</p>
+<p style="margin:0 0 22px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Selamat datang di DC Network. Klik tombol di bawah untuk memverifikasi email dan mengamankan akun Anda.
+</p>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ verification_url }}" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Verifikasi Alamat Email</a>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr>
+    <td style="padding:14px 16px;">
+      <p style="margin:0 0 6px; font-size:12px; line-height:18px; color:#5C534D;">Atau salin tautan ini ke browser Anda:</p>
+      <p style="margin:0; font-size:12px; line-height:18px; color:#2563EB; word-break:break-all;">{{ verification_url }}</p>
+    </td>
+  </tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#FFF8EB; border-left:3px solid #D97706;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#7C4A03;">
+      Tautan ini berlaku selama 24 jam. Jika Anda tidak membuat akun DC Network, abaikan email ini.
+    </td>
+  </tr>
+</table>
+{% endblock %}

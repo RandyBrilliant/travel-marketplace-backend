@@ -1,143 +1,46 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran Itinerary Disetujui</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .header {
-            background: #16a34a;
-            color: white;
-            padding: 30px 20px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .content {
-            background: #f8f9fa;
-            padding: 30px 20px;
-            border-radius: 0 0 10px 10px;
-        }
-        .payment-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .detail-label {
-            font-weight: bold;
-            color: #666;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .success-box {
-            background: #dcfce7;
-            border-left: 4px solid #16a34a;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-        }
-        .button {
-            display: inline-block;
-            background: #1e293b;
-            color: white;
-            padding: 12px 30px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 20px 0;
-            font-weight: bold;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid #e9ecef;
-            color: #666;
-            font-size: 14px;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>✅ Pembayaran Itinerary Disetujui</h1>
-        <p>Akses Diberikan</p>
-    </div>
+{% extends "emails/base.html" %}
 
-    <div class="content">
-        <p>Halo Admin,</p>
+{% block title %}Pembayaran Itinerary Disetujui{% endblock %}
+{% block preheader %}Pembayaran itinerary {{ transaction_number }} sudah disetujui.{% endblock %}
 
-        <p>Pembayaran untuk transaksi itinerary <strong>{{ transaction_number }}</strong> telah disetujui. Customer dan supplier telah dinotifikasi.</p>
+{% block eyebrow %}
+<p style="margin:0 0 10px; font-size:12px; line-height:16px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#15803D;">Admin · itinerary</p>
+{% endblock %}
 
-        <div class="payment-card">
-            <h2 style="margin-top: 0; color: #16a34a;">Detail Pembayaran</h2>
+{% block heading %}
+<h1 class="email-title" style="margin:0 0 18px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:28px; line-height:34px; font-weight:700; letter-spacing:-0.03em; color:#111418;">Pembayaran itinerary disetujui</h1>
+{% endblock %}
 
-            <div class="detail-row">
-                <span class="detail-label">Nomor Transaksi:</span>
-                <span class="detail-value"><strong>{{ transaction_number }}</strong></span>
-            </div>
+{% block content %}
+<p style="margin:0 0 16px; font-size:15px; line-height:24px; color:#3F3A36;">Halo Admin,</p>
+<p style="margin:0 0 20px; font-size:15px; line-height:24px; color:#3F3A36;">
+  Pembayaran untuk transaksi itinerary <strong>{{ transaction_number }}</strong> telah disetujui. Customer dan supplier telah dinotifikasi.
+</p>
 
-            <div class="detail-row">
-                <span class="detail-label">Itinerary:</span>
-                <span class="detail-value">{{ itinerary_title }}</span>
-            </div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px; background-color:#F7F9FE; border:1px solid #E4EAF5;">
+  <tr><td style="padding:16px 18px 8px; font-size:16px; line-height:22px; font-weight:700; color:#111418;">Detail pembayaran</td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Nomor transaksi</td><td class="stack" align="right" style="font-size:13px; font-weight:700; color:#111418;">{{ transaction_number }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Itinerary</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ itinerary_title }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Dibeli oleh</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ buyer_name }} ({{ buyer_type }})</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Email</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ buyer_email }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Supplier</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ supplier_name }}</td></tr></table></td></tr>
+  <tr><td style="padding:10px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:13px; color:#5C534D;">Tanggal transfer</td><td class="stack" align="right" style="font-size:13px; font-weight:600; color:#111418;">{{ transfer_date }}</td></tr></table></td></tr>
+  <tr><td style="padding:12px 18px; border-top:1px solid #E4EAF5;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="stack" style="font-size:14px; font-weight:700; color:#111418;">Jumlah pembayaran</td><td class="stack" align="right" style="font-size:16px; font-weight:700; color:#15803D;">{{ payment_amount_formatted }}</td></tr></table></td></tr>
+</table>
 
-            <div class="detail-row">
-                <span class="detail-label">Dibeli oleh:</span>
-                <span class="detail-value">{{ buyer_name }} ({{ buyer_type }})</span>
-            </div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px; background-color:#F0FDF4; border-left:3px solid #16A34A;">
+  <tr>
+    <td style="padding:14px 16px; font-size:13px; line-height:20px; color:#166534;">
+      Pembayaran sudah diverifikasi. Customer mendapat akses itinerary hingga tanggal kedaluwarsa, dan supplier sudah dinotifikasi.
+    </td>
+  </tr>
+</table>
 
-            <div class="detail-row">
-                <span class="detail-label">Email:</span>
-                <span class="detail-value">{{ buyer_email }}</span>
-            </div>
-
-            <div class="detail-row">
-                <span class="detail-label">Supplier:</span>
-                <span class="detail-value">{{ supplier_name }}</span>
-            </div>
-
-            <div class="detail-row">
-                <span class="detail-label">Tanggal Transfer:</span>
-                <span class="detail-value">{{ transfer_date }}</span>
-            </div>
-
-            <div class="detail-row" style="font-size: 18px; font-weight: bold; color: #16a34a;">
-                <span class="detail-label">Jumlah Pembayaran:</span>
-                <span class="detail-value">{{ payment_amount_formatted }}</span>
-            </div>
-        </div>
-
-        <div class="success-box">
-            <strong>✅ Status:</strong>
-            <p style="margin: 10px 0;">Pembayaran telah disetujui dan diverifikasi. Customer telah mendapatkan akses ke itinerary hingga tanggal kedaluwarsa. Supplier telah dinotifikasi tentang pembayaran yang diterima.</p>
-        </div>
-
-        <div style="text-align: center;">
-            <a href="{{ admin_url }}/itinerary/transactions/{{ transaction_id }}" class="button">Lihat Detail Transaksi</a>
-        </div>
-    </div>
-
-    <div class="footer">
-        <p><strong>{{ company_name }} - Admin Panel</strong></p>
-        <p style="margin-top: 20px; font-size: 12px; color: #999;">
-            Email ini dikirim otomatis. Silakan jangan balas email ini.
-        </p>
-    </div>
-</body>
-</html>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px;">
+  <tr>
+    <td bgcolor="#2563EB" style="border-radius:10px;">
+      <a href="{{ admin_url }}/itinerary/transactions/{{ transaction_id }}" style="display:inline-block; padding:13px 22px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:14px; line-height:18px; font-weight:700; color:#FFFFFF; text-decoration:none;">Lihat Detail Transaksi</a>
+    </td>
+  </tr>
+</table>
+{% endblock %}
