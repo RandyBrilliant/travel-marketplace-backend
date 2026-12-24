@@ -2,6 +2,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import viewsets, permissions, status, serializers
 from rest_framework.decorators import action
 from backend.caching import cache_per_user
+from backend.queueing import queue_after_commit
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.db import transaction, IntegrityError
@@ -1491,13 +1492,7 @@ class RegisterResellerView(APIView):
                 )
                 
                 # Send welcome email
-                try:
-                    send_welcome_email.delay(user.id)
-                except Exception as e:
-                    # Log error but don't fail registration
-                    import logging
-                    logger = logging.getLogger(__name__)
-                    logger.error(f"Failed to send welcome email: {str(e)}")
+                queue_after_commit(send_welcome_email, user.id)
 
                 # Auto-login: Generate tokens and set them in cookies
                 try:
@@ -1663,13 +1658,7 @@ class RegisterSupplierView(APIView):
                 )
 
                 # Send welcome email (best-effort)
-                try:
-                    send_welcome_email.delay(user.id)
-                except Exception as e:
-                    import logging
-
-                    logger = logging.getLogger(__name__)
-                    logger.error(f"Failed to send welcome email: {str(e)}")
+                queue_after_commit(send_welcome_email, user.id)
 
                 # Auto-login supplier similar to reseller registration
                 try:
@@ -1837,12 +1826,7 @@ class RegisterCustomerView(APIView):
                 )
 
                 # Send email verification
-                try:
-                    send_email_verification.delay(user.id)
-                except Exception as e:
-                    import logging
-                    logger = logging.getLogger(__name__)
-                    logger.error(f"Failed to send verification email for customer: {str(e)}", exc_info=True)
+                queue_after_commit(send_email_verification, user.id)
 
                 # Auto-login after registration
                 try:

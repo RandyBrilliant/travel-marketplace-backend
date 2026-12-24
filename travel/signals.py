@@ -2,10 +2,24 @@
 Django signals for:
 1. Automatically optimizing images to WebP format
 2. Sending email notifications on booking/payment status changes
+3. Clearing the cached public tour list when a tour changes
 """
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
-from .models import TourPackage, TourImage, Payment, Booking, BookingStatus, PaymentStatus
+from backend.queueing import queue_after_commit
+from .cache import clear_tour_list_cache_after_commit
+from .models import (
+    Booking,
+    BookingStatus,
+    Currency,
+    Payment,
+    PaymentStatus,
+    ResellerGroup,
+    ResellerTourCommission,
+    TourDate,
+    TourImage,
+    TourPackage,
+)
 from .utils import optimize_image_to_webp
 
 
@@ -82,7 +96,7 @@ def send_booking_status_change_notifications(sender, instance, created, **kwargs
         # Check if status changed to CONFIRMED
         if instance._old_status != BookingStatus.CONFIRMED and instance.status == BookingStatus.CONFIRMED:
             from .tasks import send_booking_confirmed_emails
-            send_booking_confirmed_emails.delay(instance.id)
+            queue_after_commit(send_booking_confirmed_emails, instance.id)
 
 
 @receiver(pre_save, sender=Payment)
@@ -111,11 +125,29 @@ def send_payment_notifications(sender, instance, created, **kwargs):
     # 1. Payment created - notify admin
     if created:
         from .tasks import send_payment_created_emails
-        send_payment_created_emails.delay(instance.id)
+        queue_after_commit(send_payment_created_emails, instance.id)
     
     # 2. Payment approved - notify customer/reseller and supplier
     elif hasattr(instance, '_old_status'):
         if instance._old_status != PaymentStatus.APPROVED and instance.status == PaymentStatus.APPROVED:
             from .tasks import send_payment_approved_emails
-            send_payment_approved_emails.delay(instance.id)
+            queue_after_commit(send_payment_approved_emails, instance.id)
 
+
+# ============================================================================
+# Public tour list cache
+# ============================================================================
+
+# Everything the cached list shows or filters on. Seat bookings are left out on
+# purpose: they only affect the month filter, happen far more often, and
+# checkout always re-checks seats. The cache TTL covers them.
+@receiver([post_save, post_delete], sender=TourPackage)
+@receiver([post_save, post_delete], sender=TourDate)
+@receiver([post_save, post_delete], sender=TourImage)
+@receiver([post_save, post_delete], sender=Currency)
+@receiver([post_save, post_delete], sender=ResellerGroup)
+@receiver([post_save, post_delete], sender=ResellerTourCommission)
+@receiver(m2m_changed, sender=TourPackage.reseller_groups.through)
+def clear_tour_list_cache(sender, **kwargs):
+    """Rebuild the public tour list on the next request."""
+    clear_tour_list_cache_after_commit()

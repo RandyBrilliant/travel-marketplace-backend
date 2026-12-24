@@ -731,6 +731,7 @@ class PublicTourPackageListView(APIView):
     def get(self, request):
         """List tour packages with optional filtering."""
         from .serializers import PublicTourPackageListSerializer
+        from .cache import TOUR_LIST_CACHE_PREFIX
         from django.core.cache import cache
         from hashlib import md5
         
@@ -760,7 +761,7 @@ class PublicTourPackageListView(APIView):
                 user_identifier = request.user.role
         
         cache_params = request.GET.urlencode()
-        cache_key = f'tours_list_{user_identifier}_{md5(cache_params.encode()).hexdigest()}'
+        cache_key = f'{TOUR_LIST_CACHE_PREFIX}{user_identifier}_{md5(cache_params.encode()).hexdigest()}'
         
         # Try to get from cache
         cached_data = cache.get(cache_key)

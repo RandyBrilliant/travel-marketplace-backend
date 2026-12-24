@@ -7,6 +7,7 @@ Django signals for:
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from django.utils import timezone
+from backend.queueing import queue_after_commit
 from .models import ItineraryCard, ItineraryBoard, ItineraryTransaction, ItineraryTransactionStatus
 from travel.utils import optimize_image_to_webp
 
@@ -97,7 +98,7 @@ def handle_itinerary_payment_notifications(sender, instance, created, **kwargs):
     # 0. New transaction created → Email customer and supplier
     if created:
         from .tasks import send_itinerary_creation_emails
-        send_itinerary_creation_emails.delay(instance.id)
+        queue_after_commit(send_itinerary_creation_emails, instance.id)
         return
 
     if not created and hasattr(instance, '_old_payment_status'):
@@ -112,7 +113,7 @@ def handle_itinerary_payment_notifications(sender, instance, created, **kwargs):
         
         if payment_just_uploaded:
             from .tasks import send_itinerary_payment_uploaded_emails
-            send_itinerary_payment_uploaded_emails.delay(instance.id)
+            queue_after_commit(send_itinerary_payment_uploaded_emails, instance.id)
         
         # 2. Payment approved → Auto-activate and send emails
         if instance._old_payment_status != 'APPROVED' and instance.payment_status == 'APPROVED':
@@ -137,10 +138,10 @@ def handle_itinerary_payment_notifications(sender, instance, created, **kwargs):
             
             # Send approval emails
             from .tasks import send_itinerary_payment_approved_emails
-            send_itinerary_payment_approved_emails.delay(instance.id)
+            queue_after_commit(send_itinerary_payment_approved_emails, instance.id)
         
         # 3. Payment rejected → Send rejection email
         elif instance._old_payment_status != 'REJECTED' and instance.payment_status == 'REJECTED':
             from .tasks import send_itinerary_payment_rejected_emails
-            send_itinerary_payment_rejected_emails.delay(instance.id)
+            queue_after_commit(send_itinerary_payment_rejected_emails, instance.id)
 

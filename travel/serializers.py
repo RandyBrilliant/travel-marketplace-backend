@@ -1855,8 +1855,9 @@ class BookingCreateSerializer(serializers.ModelSerializer):
                     PromoCodeUsage.objects.create(promo_code=promo, user=request.user)
 
             # Send creation emails to customer/reseller and supplier
+            from backend.queueing import queue_after_commit
             from travel.tasks import send_booking_creation_emails
-            send_booking_creation_emails.delay(booking.id)
+            queue_after_commit(send_booking_creation_emails, booking.id)
 
             return booking
 
